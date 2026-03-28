@@ -1,23 +1,25 @@
 pipeline {
     agent any
-
     stages {
-        stage('Clone Repo') {
+        stage('Checkout') {
             steps {
-                git 'https://github.com/your-username/devops-project.git'
+                git(
+                    url: 'https://github.com/Recallend/devops-project.git',
+                    branch: 'main',
+                    credentialsId: 'github-pat' // Use your Jenkins PAT credential ID
+                )
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t devops-app .'
+                sh 'docker build -t devops-app:latest .'
             }
         }
 
         stage('Run Container') {
             steps {
-                sh 'docker rm -f devops-container || true'
-                sh 'docker run -d -p 5000:5000 --name devops-container devops-app'
+                sh 'docker run -d -p 5000:5000 devops-app:latest'
             }
         }
     }
